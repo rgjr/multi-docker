@@ -1,0 +1,15 @@
+sudo: required
+services:
+  - docker
+
+before_install:
+  - docker build -t hellscaper/react-test -f ./client/Dockerfile.dev ./client
+
+script:
+  - docker run hellscaper/react-test npm test -- --coverage
+
+after_success:
+  - docker build -t hellscaper/multi-client ./client
+  - docker build -t hellscaper/multi-nginx ./nginx
+  - docker build -t hellscaper/multi-server ./server
+  - docker build -t hellscaper/multi-worker ./worker

@@ -1,0 +1,36 @@
+name: complex-fibonacci-ci
+
+on:
+  push:
+    branches: [ master ]
+  pull_request:
+    branches: [ master ]
+
+jobs:
+  # Travis: before_install + script
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build test image
+        run: docker build -t hellscaper/react-test -f ./client/Dockerfile.dev ./client
+
+      - name: Run tests
+        run: docker run -e CI=true hellscaper/react-test npm test -- --coverage
+
+  # Travis: after_success
+  build:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build production images
+        run: |
+          docker build -t hellscaper/multi-client ./client
+          docker build -t hellscaper/multi-nginx ./nginx
+          docker build -t hellscaper/multi-server ./server
+          docker build -t hellscaper/multi-worker ./worker
